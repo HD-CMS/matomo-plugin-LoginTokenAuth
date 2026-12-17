@@ -11,6 +11,7 @@ namespace Piwik\Plugins\LoginTokenAuth;
 use Exception;
 use Piwik\Common;
 use Piwik\Piwik;
+use Piwik\Url;
 use Piwik\Plugins\UsersManager\Model AS UsersModel;
 
 class Controller extends \Piwik\Plugins\Login\Controller
@@ -35,7 +36,11 @@ class Controller extends \Piwik\Plugins\Login\Controller
             throw new Exception(Piwik::translate('Login_ExceptionInvalidSuperUserAccessAuthenticationMethod', array("logme")));
         }
 
+        // authenticate with login + token (Auth::authenticateWithLoginAndToken) and start the session
+        $this->auth->setLogin($user['login']);
+        $this->auth->setPassword(null);
         $this->auth->setTokenAuth($tokenAuth);
+        $this->sessionInitializer->initSession($this->auth); // throws on failure
 
         $currentUrl = 'index.php';
         if ($this->idSite) {
@@ -45,6 +50,18 @@ class Controller extends \Piwik\Plugins\Login\Controller
         $urlToRedirect = Common::getRequestVar('url', $currentUrl, 'string');
         $urlToRedirect = Common::unsanitizeInputValue($urlToRedirect);
 
-        $this->authenticateAndRedirect(null, null, $urlToRedirect, $passwordHashed = true);
+        // only redirect to relative URLs or trusted hosts
+        $parsedUrl = parse_url($urlToRedirect);
+        if (
+            false === $parsedUrl
+            || str_starts_with($urlToRedirect, '//')
+            || (!empty($parsedUrl['scheme']) && !in_array(strtolower($parsedUrl['scheme']), ['http', 'https'], true))
+            || (!empty($parsedUrl['scheme']) && empty($parsedUrl['host']))
+            || (!empty($parsedUrl['host']) && !Url::isValidHost($parsedUrl['host']))
+        ) {
+            $urlToRedirect = $currentUrl;
+        }
+
+        Url::redirectToUrl($urlToRedirect);
     }
 }
