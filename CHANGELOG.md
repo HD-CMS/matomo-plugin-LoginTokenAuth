@@ -1,5 +1,8 @@
 ## Changelog
 
+* 6.0.1 - Bugfix for Matomo 6.x
+     - Fix logme failing with "Wrong username and/or password" (Matomo 6 resets the token in authenticateAndRedirect)
+
 * 6.0 - Update for Matomo 6.x
      - Compatibility with Matomo 6.0
 
