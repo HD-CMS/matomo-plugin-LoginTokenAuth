@@ -1,7 +1,7 @@
 {
     "name": "LoginTokenAuth",
     "description": "Sign in to Matomo over api using the Users token_auth.",
-    "version": "6.0.1",
+    "version": "6.0.2",
     "theme": false,
     "license": "GPL v3+",
     "keywords": ["authentication", "tokenAuth", "login"],
