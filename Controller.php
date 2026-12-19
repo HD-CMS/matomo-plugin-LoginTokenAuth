@@ -11,6 +11,7 @@ namespace Piwik\Plugins\LoginTokenAuth;
 use Exception;
 use Piwik\Common;
 use Piwik\Piwik;
+use Piwik\Session;
 use Piwik\Url;
 use Piwik\Plugins\UsersManager\Model AS UsersModel;
 
@@ -35,6 +36,10 @@ class Controller extends \Piwik\Plugins\Login\Controller
         if (Piwik::hasTheUserSuperUserAccess($user['login'])) {
             throw new Exception(Piwik::translate('Login_ExceptionInvalidSuperUserAccessAuthenticationMethod', array("logme")));
         }
+
+        // Matomo 6 does not start a session for requests carrying a (non-session) token_auth,
+        // so start it here, otherwise the login below is never stored
+        Session::start();
 
         // authenticate with login + token (Auth::authenticateWithLoginAndToken) and start the session
         $this->auth->setLogin($user['login']);
